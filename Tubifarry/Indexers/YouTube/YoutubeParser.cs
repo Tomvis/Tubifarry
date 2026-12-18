@@ -155,10 +155,14 @@ namespace Tubifarry.Indexers.YouTube
                     try
                     {
                         StreamingData streamingData = await _youTubeClient.GetStreamingDataAsync(firstTrack.Id);
-                        AudioStreamInfo? highestQualityStream = YouTubeStreams.BestAudio(streamingData.StreamInfo);
+                        // Tomvis fork: label the AAC stream; Lidarr has no Opus quality, so an Opus label parses as Unknown.
+                        AudioStreamInfo? bestStream = YouTubeStreamSelector.Select(streamingData.StreamInfo.OfType<AudioStreamInfo>(), PreferredStreamFormat.AAC);
 
-                        if (highestQualityStream != null)
-                            albumData.Bitrate = AudioFormatHelper.RoundToStandardBitrate(YouTubeStreams.AverageKbps(highestQualityStream));
+                        if (bestStream != null)
+                        {
+                            albumData.Bitrate = AudioFormatHelper.RoundToStandardBitrate((int)Math.Round(YouTubeStreamSelector.AverageKbps(bestStream)));
+                            albumData.Codec = YouTubeStreamSelector.IsOpus(bestStream) ? AudioFormat.Opus : AudioFormat.AAC;
+                        }
                         else
                             albumData.Bitrate = DEFAULT_BITRATE;
                     }

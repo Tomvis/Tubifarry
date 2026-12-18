@@ -101,6 +101,7 @@ public sealed record SearchQuery
     public IReadOnlyList<TrackLength>? TrackLengths { get; init; }
     public IReadOnlyList<SlskdEdition>? Editions { get; init; }
     public string? SearchText { get; init; }
+    public int? MinimumResponseFileCount { get; init; }
 
     public static SearchQuery FromContext(SearchContext context) => new()
     {
