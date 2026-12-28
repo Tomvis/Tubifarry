@@ -146,6 +146,9 @@ namespace Tubifarry.Download.Clients.YouTube
             return new ClientSessionInfo(effectiveTokens, cookies);
         }
 
+        // YouTubeMusicAPI only fetches visitor data itself when it is null
+        private static string? NullIfEmpty(string? value) => string.IsNullOrEmpty(value) ? null : value;
+
         /// <summary>
         /// Creates an authenticated YouTube Music client from session information
         /// </summary>
@@ -160,8 +163,8 @@ namespace Tubifarry.Download.Clients.YouTube
             YouTubeMusicClient client = new(
                 // logger: new YouTubeSessionGeneratorLogger(_logger),
                 geographicalLocation: sessionInfo.GeographicalLocation,
-                visitorData: sessionInfo.Tokens?.VisitorData,
-                poToken: sessionInfo.Tokens?.PoToken,
+                visitorData: NullIfEmpty(sessionInfo.Tokens?.VisitorData),
+                poToken: NullIfEmpty(sessionInfo.Tokens?.PoToken),
                 cookies: sessionInfo.Cookies,
                 httpClient: httpClient
                 );
@@ -186,9 +189,11 @@ namespace Tubifarry.Download.Clients.YouTube
         {
             SessionTokens videoBoundTokens = await GetVideoBoundTokensAsync(videoId, serviceUrl, token);
 
-            client.PoToken = videoBoundTokens.PoToken;
-            client.VisitorData = videoBoundTokens.VisitorData;
+            if (string.IsNullOrEmpty(videoBoundTokens.PoToken))
+                return;
 
+            // The visitor data stays: for a video-bound token the service returns the video ID in its place
+            client.PoToken = videoBoundTokens.PoToken;
             _logger.Trace($"Updated client with video-bound tokens for {videoId}");
         }
 
