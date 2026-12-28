@@ -27,6 +27,7 @@ namespace Tubifarry.Download.Clients.YouTube
         private static DateTime _visitorDataExpiry = DateTime.MinValue;
         private static readonly SemaphoreSlim _semaphore = new(1, 1);
         private static readonly SemaphoreSlim _visitorDataSemaphore = new(1, 1);
+        private static readonly Dictionary<(string?, string?), (ClientSessionInfo Session, YouTubeMusicClient Client)> _sharedClients = [];
 
         private static readonly Lazy<bool> NodeJsAvailable = new(() =>
         {
@@ -177,6 +178,24 @@ namespace Tubifarry.Download.Clients.YouTube
         {
             ClientSessionInfo sessionInfo = await CreateSessionInfoAsync(trustedSessionGeneratorUrl, cookiePath, forceRefresh);
             return CreateAuthenticatedClient(sessionInfo);
+        }
+
+        /// <summary>
+        /// Gets a client shared by all callers with the same configuration, rebuilt only when the tokens or cookies change.
+        /// Callers that modify their client, such as with video-bound tokens, must create their own instead.
+        /// </summary>
+        public static async Task<YouTubeMusicClient> GetSharedClientAsync(string? trustedSessionGeneratorUrl = null, string? cookiePath = null)
+        {
+            ClientSessionInfo sessionInfo = await CreateSessionInfoAsync(trustedSessionGeneratorUrl, cookiePath);
+            lock (_sharedClients)
+            {
+                if (_sharedClients.TryGetValue((trustedSessionGeneratorUrl, cookiePath), out (ClientSessionInfo Session, YouTubeMusicClient Client) shared) && shared.Session.IsEquivalentTo(sessionInfo))
+                    return shared.Client;
+
+                YouTubeMusicClient client = CreateAuthenticatedClient(sessionInfo);
+                _sharedClients[(trustedSessionGeneratorUrl, cookiePath)] = (sessionInfo, client);
+                return client;
+            }
         }
 
         /// <summary>
