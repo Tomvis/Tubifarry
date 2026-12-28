@@ -28,7 +28,7 @@ public class SlskdRetryHandler(ISlskdApiClient apiClient, ISentryHelper sentry, 
         else if (fileState.NativeRetryUntil == DateTime.MaxValue || SlskdFileState.GetStatus(fileState.PreviousState) != DownloadItemStatus.Failed)
             fileState.NativeRetryUntil = DateTime.UtcNow + _nativeRetryWindow;
 
-        int limit = GetRetryLimit(fileState, state, settings, ownedByNativeRetry);
+        int limit = item?.GrabFinished == true ? 0 : GetRetryLimit(fileState, state, settings, ownedByNativeRetry);
         fileState.UpdateMaxRetryCount(limit);
 
         if (item != null

@@ -423,8 +423,9 @@ public class SlskdDownloadManager : ISlskdDownloadManager
 
         foreach (KeyValuePair<string, string> failure in SlskdGrabHistory.GetEnqueueFailures(group.Grab))
             item.EnqueueFailures[failure.Key] = failure.Value;
-        item.FolderProcessingDisabled = group.Grab != null && IsGrabFinished(group.Grab.DownloadId);
-        _logger.Debug($"[def={definitionId}] Tracking {item.ID} ({item.ReleaseInfo.Title}) from {group.Directory.Files?.Count ?? 0} slskd transfers of {username}{(item.FolderProcessingDisabled ? "; already finished, folder processing disabled" : "")}");
+        item.GrabFinished = group.Grab != null && IsGrabFinished(group.Grab.DownloadId);
+        item.FolderProcessingDisabled = item.GrabFinished;
+        _logger.Debug($"[def={definitionId}] Tracking {item.ID} ({item.ReleaseInfo.Title}) from {group.Directory.Files?.Count ?? 0} slskd transfers of {username}{(item.GrabFinished ? "; already finished, folder processing and retries disabled" : "")}");
         SubscribeStateChanges(item, definitionId);
         AddItem(definitionId, item);
         return item;

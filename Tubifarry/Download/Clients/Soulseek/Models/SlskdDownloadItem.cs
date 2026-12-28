@@ -51,6 +51,12 @@ public class SlskdDownloadItem
     public bool DiscMergeScheduled { get; set; }
     public bool FolderRenameScheduled { get; set; }
     public bool FolderProcessingDisabled { get; set; }
+
+    /// <summary>
+    /// Lidarr already imported, failed or ignored this grab, and its transfers are only still listed in slskd.
+    /// </summary>
+    public bool GrabFinished { get; set; }
+
     public DateTime? PostProcessDeferredSince { get; set; }
     public bool PostProcessPending => PostProcessDeferredSince is DateTime since && !FolderProcessingDisabled && DateTime.UtcNow - since < PostProcessWait;
     public string? PostProcessError { get; set; }
