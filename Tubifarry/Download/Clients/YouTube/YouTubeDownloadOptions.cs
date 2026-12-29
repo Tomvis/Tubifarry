@@ -15,11 +15,6 @@ namespace Tubifarry.Download.Clients.YouTube
         public YouTubeMusicClient? YouTubeMusicClient { get; set; }
 
         /// <summary>
-        /// Cookie-less client for album lookups (Tomvis fork, see TrustedSessionHelper.CreateMetadataClientAsync)
-        /// </summary>
-        public YouTubeMusicClient? MetadataClient { get; set; }
-
-        /// <summary>
         /// Whether YouTubeMusicClient carries a cookie (Tomvis fork)
         /// </summary>
         public bool SignedIn { get; set; }
@@ -68,7 +63,6 @@ namespace Tubifarry.Download.Clients.YouTube
         protected YouTubeDownloadOptions(YouTubeDownloadOptions options) : base(options)
         {
             YouTubeMusicClient = options.YouTubeMusicClient;
-            MetadataClient = options.MetadataClient;
             SignedIn = options.SignedIn;
             PreferredFormat = options.PreferredFormat;
             UseID3v2_3 = options.UseID3v2_3;

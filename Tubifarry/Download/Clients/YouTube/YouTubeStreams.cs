@@ -32,6 +32,11 @@ public static class YouTubeStreams
             ? (int)(stream.Bytes * 8 / stream.Duration.TotalSeconds / 1000)
             : stream.PeakBitrate / 1000;
 
+    // Tomvis fork (MUSIC-280): signed out, YouTube Music puts music videos in place of many album tracks, up to a
+    // minute longer or shorter. Signed in, the audio is within 1 s of the length the album lists.
+    public static bool IsAlbumRecording(TimeSpan listed, TimeSpan audio) =>
+        listed <= TimeSpan.Zero || audio <= TimeSpan.Zero || audio == TimeSpan.MaxValue || (audio - listed).Duration() <= TimeSpan.FromSeconds(5);
+
     private static bool IsAac(YouTubeStream stream) => stream.Codecs?.StartsWith("mp4a", StringComparison.OrdinalIgnoreCase) == true;
 
     private static YouTubeStream Reduce(AudioStreamInfo s) => new(s.Container?.Codecs, s.Bitrate, s.ContentLenght, s.Duration);

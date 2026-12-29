@@ -24,6 +24,15 @@ namespace Tubifarry.Tests.YouTube
             Assert.Null(YouTubeStreams.BestIndex([]));
         }
 
+        [Theory]
+        [InlineData(460, 459, true)]    // 72 Seasons, album recording
+        [InlineData(460, 519, false)]   // its music video
+        [InlineData(329, 273, false)]   // House of Cards, video shorter than the album
+        [InlineData(0, 200, true)]      // unknown length: nothing to compare
+        [InlineData(200, 0, true)]
+        public void Music_video_audio_is_not_the_album_recording(int listed, int audio, bool ok) =>
+            Assert.Equal(ok, YouTubeStreams.IsAlbumRecording(TimeSpan.FromSeconds(listed), TimeSpan.FromSeconds(audio)));
+
         [Fact]
         public void Average_bitrate_comes_from_size_not_peak()
         {

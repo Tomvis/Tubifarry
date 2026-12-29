@@ -155,7 +155,7 @@ namespace Tubifarry.Download.Clients.YouTube
             {
                 UseCookies = false
             };
-            HttpClient httpClient = new(new YouTubeContentCheckHandler(handler));
+            HttpClient httpClient = new(handler);
 
             YouTubeMusicClient client = new(
                 // logger: new YouTubeSessionGeneratorLogger(_logger),
@@ -179,14 +179,6 @@ namespace Tubifarry.Download.Clients.YouTube
             return CreateAuthenticatedClient(sessionInfo);
         }
 
-        /// <summary>
-        /// Tomvis fork (MUSIC-64): a client for album lookups. Signed in, an album's header play button carries a
-        /// watchEndpoint, which YouTubeMusicAPI 3.0.11 can't parse ("buttons[2]...watchPlaylistEndpoint.playlistId"
-        /// is null). Album metadata is the same signed out, so read it without cookies; streams keep the cookie.
-        /// </summary>
-        public static Task<YouTubeMusicClient> CreateMetadataClientAsync(string? trustedSessionGeneratorUrl = null) =>
-            CreateAuthenticatedClientAsync(trustedSessionGeneratorUrl, cookiePath: null);
-
         private static readonly SharedClientCache<YouTubeMusicClient> _sharedClients = new();
 
         /// <summary>
@@ -197,15 +189,6 @@ namespace Tubifarry.Download.Clients.YouTube
         {
             ClientSessionInfo session = await CreateSessionInfoAsync(trustedSessionGeneratorUrl, cookiePath);
             return _sharedClients.GetOrCreate($"stream|{trustedSessionGeneratorUrl}|{cookiePath}", session, CreateAuthenticatedClient);
-        }
-
-        /// <summary>
-        /// Tomvis fork (MUSIC-210): process-wide cookie-less metadata client (see CreateMetadataClientAsync).
-        /// </summary>
-        public static async Task<YouTubeMusicClient> GetSharedMetadataClientAsync(string? trustedSessionGeneratorUrl = null)
-        {
-            ClientSessionInfo session = await CreateSessionInfoAsync(trustedSessionGeneratorUrl, cookiePath: null);
-            return _sharedClients.GetOrCreate($"meta|{trustedSessionGeneratorUrl}", session, CreateAuthenticatedClient);
         }
 
         /// <summary>

@@ -25,7 +25,6 @@ namespace Tubifarry.Indexers.YouTube
         private readonly Logger _logger;
         private readonly YouTubeIndexer _youTubeIndexer;
         private YouTubeMusicClient? _youTubeClient;
-        private YouTubeMusicClient? _metadataClient;
 
         private static readonly Lazy<Func<JObject, Page<SearchResult>?>?> _getPageDelegate = new(() =>
         {
@@ -135,8 +134,8 @@ namespace Tubifarry.Indexers.YouTube
             {
                 UpdateClient();
 
-                string browseId = await _metadataClient!.GetAlbumBrowseIdAsync(albumData.AlbumId);
-                AlbumInfo albumInfo = await _metadataClient.GetAlbumInfoAsync(browseId);
+                string browseId = await _youTubeClient!.GetAlbumBrowseIdAsync(albumData.AlbumId);
+                AlbumInfo albumInfo = await _youTubeClient.GetAlbumInfoAsync(browseId);
 
                 if (albumInfo?.Songs == null || albumInfo.Songs.Length == 0)
                 {
@@ -189,7 +188,6 @@ namespace Tubifarry.Indexers.YouTube
             // Tomvis fork (MUSIC-210): always ask the shared cache; Lidarr keeps old parser instances alive,
             // so a client cached here would outlive a token rotation.
             _youTubeClient = TrustedSessionHelper.GetSharedClientAsync(_youTubeIndexer.Settings.TrustedSessionGeneratorUrl, _youTubeIndexer.Settings.CookiePath).GetAwaiter().GetResult();
-            _metadataClient = TrustedSessionHelper.GetSharedMetadataClientAsync(_youTubeIndexer.Settings.TrustedSessionGeneratorUrl).GetAwaiter().GetResult();
         }
 
         private static AlbumData ExtractAlbumInfo(AlbumSearchResult album) => new("Youtube", nameof(YoutubeDownloadProtocol))
